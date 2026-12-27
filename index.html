@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -244,48 +245,91 @@ function sample(t,s) {
   })[current];
 }
 
+/* UPDATED AI GENERATION FUNCTION */
 async function generate() {
   const t = $("topic").value.trim();
   const s = $("tone").value;
-  if (!t) { $("workStatus").textContent = "Please enter a topic first."; return; }
+
+  if (!t) {
+    $("workStatus").textContent = "Please enter a topic first.";
+    return;
+  }
+
   $("generateBtn").disabled = true;
-  $("workStatus").textContent = "Creating…";
+  $("workStatus").textContent = "Connecting to AI…";
+
   try {
     const url = localStorage.getItem("aicreator_endpoint");
-    if (url) {
-      const response = await fetch(url, {
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({tool:current,topic:t,style:s})
-      });
-      if (!response.ok) throw new Error("Server returned " + response.status);
-      const data = await response.json();
-      if (!data.text) throw new Error("Server response did not contain a text field.");
-      $("result").value = data.text;
-      $("workStatus").textContent = "Connected AI response received.";
-    } else {
+
+    if (!url) {
       $("result").value = sample(t,s);
-      $("workStatus").textContent = "Demo result created. Connect a secure backend to use live AI.";
+      $("workStatus").textContent =
+        "Demo result created. Save your backend URL in AI connection to use live AI.";
+      $("resultWrap").classList.remove("hide");
+      return;
     }
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        tool: current,
+        topic: t,
+        style: s
+      })
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        data.error ||
+        data.message ||
+        "Server returned " + response.status
+      );
+    }
+
+    if (data.success === false) {
+      throw new Error(data.error || "AI generation failed.");
+    }
+
+    if (!data.text || typeof data.text !== "string") {
+      throw new Error("Server response did not contain valid text.");
+    }
+
+    $("result").value = data.text;
+    $("workStatus").textContent = "Connected AI response received.";
     $("resultWrap").classList.remove("hide");
+
   } catch (error) {
     $("result").value = sample(t,s);
-    $("workStatus").textContent = "Could not reach AI backend (" + error.message + "). Showing a demo result.";
+    $("workStatus").textContent =
+      "AI ERROR: " + (error.message || "Unknown error") +
+      ". Showing a demo result instead.";
     $("resultWrap").classList.remove("hide");
-  } finally { $("generateBtn").disabled = false; }
+
+  } finally {
+    $("generateBtn").disabled = false;
+  }
 }
 window.generate = generate;
 
 function endpointKey() { return "aicreator_endpoint"; }
 function saveEndpoint() {
   const value = $("endpoint").value.trim();
+
   if (value && !/^https:\/\//i.test(value)) {
     $("connectionStatus").textContent = "Please use a secure https:// address.";
     return;
   }
+
   if (value) localStorage.setItem(endpointKey(), value);
   else localStorage.removeItem(endpointKey());
-  $("connectionStatus").textContent = value ? "Backend URL saved on this phone." : "Using local demo mode.";
+
+  $("connectionStatus").textContent =
+    value ? "Backend URL saved on this phone." : "Using local demo mode.";
 }
 window.saveEndpoint = saveEndpoint;
 
@@ -300,12 +344,14 @@ function getDrafts() {
 }
 function saveDraft() {
   if (!currentUser) return;
+
   const items = getDrafts();
   items.unshift({
     title:configs[current][0],
     text:$("result").value,
     date:new Date().toLocaleString()
   });
+
   localStorage.setItem(draftsKey(), JSON.stringify(items.slice(0,30)));
   alert("Draft saved for this account on this phone.");
   showSaved();
@@ -315,8 +361,10 @@ window.saveDraft = saveDraft;
 function showSaved() {
   const list = $("savedList");
   if (!list) return;
+
   const items = getDrafts();
   list.replaceChildren();
+
   if (!items.length) {
     const p = document.createElement("p");
     p.className = "muted small";
@@ -324,26 +372,34 @@ function showSaved() {
     list.append(p);
     return;
   }
+
   items.forEach((draft,index) => {
     const el = document.createElement("div");
     el.className = "saved";
+
     const title = document.createElement("strong");
     title.textContent = draft.title;
+
     const p = document.createElement("p");
     p.className = "small muted";
-    p.textContent = draft.text.slice(0,110) + (draft.text.length > 110 ? "…" : "");
+    p.textContent = draft.text.slice(0,110) +
+      (draft.text.length > 110 ? "…" : "");
+
     const date = document.createElement("p");
     date.className = "small muted";
     date.textContent = draft.date || "";
+
     const button = document.createElement("button");
     button.className = "danger small";
     button.textContent = "Delete";
+
     button.addEventListener("click", () => {
       const updated = getDrafts();
       updated.splice(index,1);
       localStorage.setItem(draftsKey(), JSON.stringify(updated));
       showSaved();
     });
+
     el.append(title,p,date,button);
     list.append(el);
   });
@@ -362,11 +418,7 @@ async function copyResult() {
 window.copyResult = copyResult;
 
 const savedEndpoint = localStorage.getItem(endpointKey());
+
 if (savedEndpoint) {
   $("endpoint").value = savedEndpoint;
-  $("connectionStatus").textContent = "Backend URL saved. Ready to test.";
-}
-setMode(false);
-</script>
-</body>
-</html>
+  $("connectionStatus").textContent = "Backend URL saved.
