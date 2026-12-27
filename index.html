@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#6d28d9">
 <link rel="manifest" href="./manifest.json">
 <title>AI Creator</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#100824;color:white;font-family:Arial,sans-serif}
@@ -19,6 +20,7 @@ h1{font-size:28px}
 input,textarea{width:100%;padding:14px;background:#160d28;border:1px solid #493464;border-radius:12px;color:white;margin:9px 0 16px}
 textarea{min-height:130px}
 button{padding:13px 17px;border:0;border-radius:12px;background:linear-gradient(110deg,#7c3aed,#c026d3);color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
 .secondary{background:#493464}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .tool{text-align:left;background:#211535;border:1px solid #493464;min-height:105px}
@@ -31,11 +33,13 @@ button{padding:13px 17px;border:0;border-radius:12px;background:linear-gradient(
 .hidden{display:none!important}
 </style>
 </head>
+
 <body>
 <header>
  <div class="logo">✨ AI Creator</div>
  <button id="logout" class="hidden">Logout</button>
 </header>
+
 <main>
 <section id="auth">
  <div class="hero">
@@ -68,11 +72,14 @@ button{padding:13px 17px;border:0;border-radius:12px;background:linear-gradient(
   <div class="card">
    <button id="back" class="secondary">← Back</button>
    <h2 id="toolTitle">Create content</h2>
-   <textarea id="prompt" placeholder="Describe what you want to create..."></textarea>
-   <input id="style" placeholder="Style or platform (optional)">
+   <label for="prompt">Describe what you want to create</label>
+   <textarea id="prompt" placeholder="Example: Create an Instagram caption for a beautiful sunset."></textarea>
+   <label for="style">Style or platform (optional)</label>
+   <input id="style" placeholder="Example: Instagram, funny, professional">
    <button id="generate" style="width:100%">✨ Generate with AI</button>
    <p id="generateStatus" class="status"></p>
   </div>
+
   <div id="resultCard" class="card hidden">
    <h3>Your result</h3>
    <div id="result" class="result"></div>
@@ -90,7 +97,7 @@ button{padding:13px 17px;border:0;border-radius:12px;background:linear-gradient(
   <h2>⚙️ Settings</h2>
   <div class="card">
    <h3>AI Backend</h3>
-   <label>Cloudflare Worker URL</label>
+   <label for="endpoint">Cloudflare Worker URL</label>
    <input id="endpoint" placeholder="https://your-worker.workers.dev">
    <button id="saveEndpoint">Save Backend URL</button>
    <p id="settingsStatus" class="status"></p>
@@ -110,16 +117,17 @@ button{padding:13px 17px;border:0;border-radius:12px;background:linear-gradient(
  <button data-page="projects">📁<br>Projects</button>
  <button data-page="settings">⚙️<br>Settings</button>
 </nav>
- 
+
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
 import {
  getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
  signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,
  sendPasswordResetEmail,signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-const firebaseConfig = {
+const firebaseConfig={
  apiKey:"AIzaSyAOy2awRaG5gntYf3qx1ZkhIKAM7gObfBs",
  authDomain:"ai-creator-aed82.firebaseapp.com",
  projectId:"ai-creator-aed82",
@@ -129,9 +137,11 @@ const firebaseConfig = {
  measurementId:"G-1GCL8JGZ0E"
 };
 
-const appFirebase=initializeApp(firebaseConfig);
-const auth=getAuth(appFirebase);
+const firebaseApp=initializeApp(firebaseConfig);
+const auth=getAuth(firebaseApp);
 const $=id=>document.getElementById(id);
+
+const DEFAULT_WORKER="https://ai-creator-new.harishxroyce.workers.dev";
 
 let currentUser=null;
 let isSignup=false;
@@ -139,7 +149,7 @@ let currentTool="Caption Maker";
 let currentResult="";
 
 const tools=[
- ["✍️","Caption Maker","Write engaging social media captions"],
+ ["✍️","Caption Maker","Write social media captions"],
  ["#️⃣","Hashtag Ideas","Discover relevant hashtags"],
  ["🎬","Reel Ideas","Create short video ideas"],
  ["📝","Script Writer","Write video scripts"],
@@ -160,17 +170,20 @@ function projectsKey(){
 }
 
 function getProjects(){
- try{return JSON.parse(localStorage.getItem(projectsKey())||"[]")}
- catch{return []}
+ try{
+  return JSON.parse(localStorage.getItem(projectsKey())||"[]");
+ }catch{
+  return [];
+ }
 }
 
 function showPage(page){
- ["home","create","projects","settings"].forEach(p=>{
-  $(p).classList.toggle("hidden",p!==page);
+ ["home","create","projects","settings"].forEach(name=>{
+  $(name).classList.toggle("hidden",name!==page);
  });
  $("nav").classList.remove("hidden");
- if(page==="projects") renderProjects();
- if(page==="settings") $("userEmail").textContent=currentUser?.email||"Google account";
+ if(page==="projects")renderProjects();
+ if(page==="settings")$("userEmail").textContent=currentUser?.email||"Google account";
 }
 
 function renderTools(){
@@ -178,21 +191,28 @@ function renderTools(){
  tools.forEach(item=>{
   const button=document.createElement("button");
   button.className="tool";
+
   const icon=document.createElement("span");
   icon.textContent=item[0];
+
   const name=document.createElement("b");
   name.textContent=item[1];
+
   const desc=document.createElement("small");
   desc.textContent=item[2];
+
   button.append(icon,name,desc);
+
   button.addEventListener("click",()=>{
    currentTool=item[1];
    $("toolTitle").textContent=item[0]+" "+item[1];
    $("prompt").value="";
    $("style").value="";
+   $("generateStatus").textContent="";
    $("resultCard").classList.add("hidden");
    showPage("create");
   });
+
   $("toolGrid").appendChild(button);
  });
 }
@@ -201,17 +221,22 @@ function renderProjects(){
  const list=$("projectList");
  list.innerHTML="";
  const projects=getProjects();
+
  if(!projects.length){
   list.textContent="No saved projects yet.";
   return;
  }
+
  projects.forEach((project,index)=>{
   const card=document.createElement("div");
   card.className="card";
+
   const title=document.createElement("h3");
   title.textContent=project.title;
+
   const preview=document.createElement("p");
   preview.textContent=project.text.slice(0,150);
+
   const open=document.createElement("button");
   open.textContent="Open";
   open.onclick=()=>{
@@ -222,6 +247,7 @@ function renderProjects(){
    $("resultCard").classList.remove("hidden");
    showPage("create");
   };
+
   const remove=document.createElement("button");
   remove.className="secondary";
   remove.textContent="Delete";
@@ -232,6 +258,7 @@ function renderProjects(){
    localStorage.setItem(projectsKey(),JSON.stringify(updated));
    renderProjects();
   };
+
   card.append(title,preview,open,remove);
   list.appendChild(card);
  });
@@ -241,38 +268,66 @@ $("toggleAuth").onclick=()=>{
  isSignup=!isSignup;
  $("authTitle").textContent=isSignup?"Create account":"Login";
  $("authBtn").textContent=isSignup?"Sign up":"Login";
- $("toggleAuth").textContent=isSignup?"Already registered? Login":"New user? Create account";
+ $("toggleAuth").textContent=isSignup?
+  "Already registered? Login":"New user? Create account";
  showAuthMessage("");
 };
 
 $("authBtn").onclick=async()=>{
  const email=$("email").value.trim();
  const password=$("password").value;
- if(!email||!password){showAuthMessage("Enter email and password.");return}
+
+ if(!email||!password){
+  showAuthMessage("Enter email and password.");
+  return;
+ }
+
  showAuthMessage("Please wait...");
+
  try{
-  if(isSignup) await createUserWithEmailAndPassword(auth,email,password);
-  else await signInWithEmailAndPassword(auth,email,password);
- }catch(error){showAuthMessage(error.message)}
+  if(isSignup){
+   await createUserWithEmailAndPassword(auth,email,password);
+  }else{
+   await signInWithEmailAndPassword(auth,email,password);
+  }
+ }catch(error){
+  showAuthMessage(error.message);
+ }
 };
 
 $("googleBtn").onclick=async()=>{
+ showAuthMessage("Opening Google sign-in...");
  try{
   await signInWithPopup(auth,new GoogleAuthProvider());
- }catch(error){showAuthMessage(error.message)}
+ }catch(error){
+  showAuthMessage(error.message);
+ }
 };
 
 $("resetPassword").onclick=async()=>{
  const email=$("email").value.trim();
- if(!email){showAuthMessage("Enter your email first.");return}
+ if(!email){
+  showAuthMessage("Enter your email first.");
+  return;
+ }
  try{
   await sendPasswordResetEmail(auth,email);
   showAuthMessage("Password reset email sent.");
- }catch(error){showAuthMessage(error.message)}
+ }catch(error){
+  showAuthMessage(error.message);
+ }
 };
 
-$("logout").onclick=()=>signOut(auth);
-$("logout2").onclick=()=>signOut(auth);
+async function logout(){
+ try{
+  await signOut(auth);
+ }catch(error){
+  alert(error.message);
+ }
+}
+
+$("logout").onclick=logout;
+$("logout2").onclick=logout;
 
 onAuthStateChanged(auth,user=>{
  currentUser=user;
@@ -280,6 +335,7 @@ onAuthStateChanged(auth,user=>{
  $("app").classList.toggle("hidden",!user);
  $("nav").classList.toggle("hidden",!user);
  $("logout").classList.toggle("hidden",!user);
+
  if(user){
   $("userEmail").textContent=user.email||"Google account";
   renderTools();
@@ -288,53 +344,74 @@ onAuthStateChanged(auth,user=>{
 });
 
 $("nav").querySelectorAll("button").forEach(button=>{
- button.addEventListener("click",()=>showPage(button.dataset.page));
+ button.addEventListener("click",()=>{
+  showPage(button.dataset.page);
+ });
 });
 
 $("back").onclick=()=>showPage("home");
 
-$("endpoint").value=localStorage.getItem("ai_creator_endpoint")||"https://ai-creator-new.harishxroyce.workers.dev";
+$("endpoint").value=
+ localStorage.getItem("ai_creator_endpoint")||DEFAULT_WORKER;
 
 $("saveEndpoint").onclick=()=>{
  const url=$("endpoint").value.trim();
+
  if(!url.startsWith("https://")){
   $("settingsStatus").textContent="Enter a valid HTTPS Worker URL.";
   return;
  }
+
  localStorage.setItem("ai_creator_endpoint",url);
  $("settingsStatus").textContent="Backend URL saved.";
 };
 
 $("generate").onclick=async()=>{
- const prompt=$("prompt").value.trim();
- if(!prompt){
-  $("generateStatus").textContent="Please describe what you want.";
+ const topic=$("prompt").value.trim();
+ const style=$("style").value.trim();
+
+ if(!topic){
+  $("generateStatus").textContent=
+   "Please enter a topic in the large description box.";
+  $("prompt").focus();
   return;
  }
- const endpoint=localStorage.getItem("ai_creator_endpoint")||$("endpoint").value.trim();
- if(!endpoint){
-  $("generateStatus").textContent="Set your backend URL in Settings.";
-  return;
- }
+
+ const endpoint=
+  localStorage.getItem("ai_creator_endpoint")||DEFAULT_WORKER;
+
  $("generate").disabled=true;
  $("generateStatus").textContent="✨ Creating your result...";
  $("resultCard").classList.add("hidden");
+
  try{
+  const fullPrompt=
+   "You are an expert content creator. Create a useful "+
+   currentTool+". Topic: "+topic+
+   ". Style or platform: "+(style||"Use your best judgment")+
+   ". Give a clear, helpful result.";
+
   const response=await fetch(endpoint,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
-    prompt:"You are an expert content creator. Create a useful "+currentTool+". User request: "+prompt+". Style or platform: "+$("style").value
+    topic:fullPrompt,
+    prompt:fullPrompt,
+    message:fullPrompt
    })
   });
+
   const data=await response.json();
+
   if(!response.ok||!data.success){
-   throw new Error(data.error||"AI request failed. Please try again.");
+   throw new Error(data.error||"AI request failed.");
   }
+
   currentResult=data.text||"No result returned.";
   $("result").textContent=currentResult;
   $("resultCard").classList.remove("hidden");
   $("generateStatus").textContent="Your result is ready! 💜";
+
  }catch(error){
   $("generateStatus").textContent="Error: "+error.message;
  }finally{
@@ -347,24 +424,26 @@ $("copy").onclick=async()=>{
   await navigator.clipboard.writeText(currentResult);
   $("copy").textContent="Copied!";
  }catch{
-  $("copy").textContent="Copy not available in this browser.";
+  $("copy").textContent="Copy unavailable in this browser.";
  }
 };
 
 $("save").onclick=()=>{
- if(!currentResult)return;
+ if(!currentResult||!currentUser)return;
+
  const projects=getProjects();
  projects.unshift({
   title:currentTool,
   text:currentResult,
   date:new Date().toISOString()
  });
+
  localStorage.setItem(projectsKey(),JSON.stringify(projects));
  $("save").textContent="Saved!";
 };
 
 </script>
- 
+
 <script>
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
@@ -374,7 +453,6 @@ if("serviceWorker" in navigator){
  });
 }
 </script>
+
 </body>
 </html>
-
-
