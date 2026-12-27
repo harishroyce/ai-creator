@@ -110,3 +110,258 @@ button{padding:13px 17px;border:0;border-radius:12px;background:linear-gradient(
  <button data-page="projects">📁<br>Projects</button>
  <button data-page="settings">⚙️<br>Settings</button>
 </nav>
+ 
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+ getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,
+ sendPasswordResetEmail,signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyAOy2awRaG5gntYf3qx1ZkhIKAM7gObfBs",
+ authDomain:"ai-creator-aed82.firebaseapp.com",
+ projectId:"ai-creator-aed82",
+ storageBucket:"ai-creator-aed82.firebasestorage.app",
+ messagingSenderId:"685700807651",
+ appId:"1:685700807651:web:1c65714668f457d1c3fed6",
+ measurementId:"G-1GCL8JGZ0E"
+};
+
+const appFirebase=initializeApp(firebaseConfig);
+const auth=getAuth(appFirebase);
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+let isSignup=false;
+let currentTool="Caption Maker";
+let currentResult="";
+
+const tools=[
+ ["✍️","Caption Maker","Write engaging social media captions"],
+ ["#️⃣","Hashtag Ideas","Discover relevant hashtags"],
+ ["🎬","Reel Ideas","Create short video ideas"],
+ ["📝","Script Writer","Write video scripts"],
+ ["🎨","Image Prompts","Create AI image prompts"],
+ ["💎","Logo Prompts","Generate logo concepts"],
+ ["📸","Photo Edit Ideas","Find creative photo edits"],
+ ["📖","Story Writer","Write interesting stories"],
+ ["📅","Content Planner","Plan your content"],
+ ["💡","Creative Ideas","Find fresh ideas"]
+];
+
+function showAuthMessage(message){
+ $("authStatus").textContent=message;
+}
+
+function projectsKey(){
+ return "ai_creator_projects_"+currentUser.uid;
+}
+
+function getProjects(){
+ try{return JSON.parse(localStorage.getItem(projectsKey())||"[]")}
+ catch{return []}
+}
+
+function showPage(page){
+ ["home","create","projects","settings"].forEach(p=>{
+  $(p).classList.toggle("hidden",p!==page);
+ });
+ $("nav").classList.remove("hidden");
+ if(page==="projects") renderProjects();
+ if(page==="settings") $("userEmail").textContent=currentUser?.email||"Google account";
+}
+
+function renderTools(){
+ $("toolGrid").innerHTML="";
+ tools.forEach(item=>{
+  const button=document.createElement("button");
+  button.className="tool";
+  const icon=document.createElement("span");
+  icon.textContent=item[0];
+  const name=document.createElement("b");
+  name.textContent=item[1];
+  const desc=document.createElement("small");
+  desc.textContent=item[2];
+  button.append(icon,name,desc);
+  button.addEventListener("click",()=>{
+   currentTool=item[1];
+   $("toolTitle").textContent=item[0]+" "+item[1];
+   $("prompt").value="";
+   $("style").value="";
+   $("resultCard").classList.add("hidden");
+   showPage("create");
+  });
+  $("toolGrid").appendChild(button);
+ });
+}
+
+function renderProjects(){
+ const list=$("projectList");
+ list.innerHTML="";
+ const projects=getProjects();
+ if(!projects.length){
+  list.textContent="No saved projects yet.";
+  return;
+ }
+ projects.forEach((project,index)=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const title=document.createElement("h3");
+  title.textContent=project.title;
+  const preview=document.createElement("p");
+  preview.textContent=project.text.slice(0,150);
+  const open=document.createElement("button");
+  open.textContent="Open";
+  open.onclick=()=>{
+   currentTool=project.title;
+   currentResult=project.text;
+   $("toolTitle").textContent=project.title;
+   $("result").textContent=project.text;
+   $("resultCard").classList.remove("hidden");
+   showPage("create");
+  };
+  const remove=document.createElement("button");
+  remove.className="secondary";
+  remove.textContent="Delete";
+  remove.style.marginLeft="8px";
+  remove.onclick=()=>{
+   const updated=getProjects();
+   updated.splice(index,1);
+   localStorage.setItem(projectsKey(),JSON.stringify(updated));
+   renderProjects();
+  };
+  card.append(title,preview,open,remove);
+  list.appendChild(card);
+ });
+}
+
+$("toggleAuth").onclick=()=>{
+ isSignup=!isSignup;
+ $("authTitle").textContent=isSignup?"Create account":"Login";
+ $("authBtn").textContent=isSignup?"Sign up":"Login";
+ $("toggleAuth").textContent=isSignup?"Already registered? Login":"New user? Create account";
+ showAuthMessage("");
+};
+
+$("authBtn").onclick=async()=>{
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ if(!email||!password){showAuthMessage("Enter email and password.");return}
+ showAuthMessage("Please wait...");
+ try{
+  if(isSignup) await createUserWithEmailAndPassword(auth,email,password);
+  else await signInWithEmailAndPassword(auth,email,password);
+ }catch(error){showAuthMessage(error.message)}
+};
+
+$("googleBtn").onclick=async()=>{
+ try{
+  await signInWithPopup(auth,new GoogleAuthProvider());
+ }catch(error){showAuthMessage(error.message)}
+};
+
+$("resetPassword").onclick=async()=>{
+ const email=$("email").value.trim();
+ if(!email){showAuthMessage("Enter your email first.");return}
+ try{
+  await sendPasswordResetEmail(auth,email);
+  showAuthMessage("Password reset email sent.");
+ }catch(error){showAuthMessage(error.message)}
+};
+
+$("logout").onclick=()=>signOut(auth);
+$("logout2").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+ currentUser=user;
+ $("auth").classList.toggle("hidden",!!user);
+ $("app").classList.toggle("hidden",!user);
+ $("nav").classList.toggle("hidden",!user);
+ $("logout").classList.toggle("hidden",!user);
+ if(user){
+  $("userEmail").textContent=user.email||"Google account";
+  renderTools();
+  showPage("home");
+ }
+});
+
+$("nav").querySelectorAll("button").forEach(button=>{
+ button.addEventListener("click",()=>showPage(button.dataset.page));
+});
+
+$("back").onclick=()=>showPage("home");
+
+$("endpoint").value=localStorage.getItem("ai_creator_endpoint")||"https://ai-creator-new.harishxroyce.workers.dev";
+
+$("saveEndpoint").onclick=()=>{
+ const url=$("endpoint").value.trim();
+ if(!url.startsWith("https://")){
+  $("settingsStatus").textContent="Enter a valid HTTPS Worker URL.";
+  return;
+ }
+ localStorage.setItem("ai_creator_endpoint",url);
+ $("settingsStatus").textContent="Backend URL saved.";
+};
+
+$("generate").onclick=async()=>{
+ const prompt=$("prompt").value.trim();
+ if(!prompt){
+  $("generateStatus").textContent="Please describe what you want.";
+  return;
+ }
+ const endpoint=localStorage.getItem("ai_creator_endpoint")||$("endpoint").value.trim();
+ if(!endpoint){
+  $("generateStatus").textContent="Set your backend URL in Settings.";
+  return;
+ }
+ $("generate").disabled=true;
+ $("generateStatus").textContent="✨ Creating your result...";
+ $("resultCard").classList.add("hidden");
+ try{
+  const response=await fetch(endpoint,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    prompt:"You are an expert content creator. Create a useful "+currentTool+". User request: "+prompt+". Style or platform: "+$("style").value
+   })
+  });
+  const data=await response.json();
+  if(!response.ok||!data.success){
+   throw new Error(data.error||"AI request failed. Please try again.");
+  }
+  currentResult=data.text||"No result returned.";
+  $("result").textContent=currentResult;
+  $("resultCard").classList.remove("hidden");
+  $("generateStatus").textContent="Your result is ready! 💜";
+ }catch(error){
+  $("generateStatus").textContent="Error: "+error.message;
+ }finally{
+  $("generate").disabled=false;
+ }
+};
+
+$("copy").onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText(currentResult);
+  $("copy").textContent="Copied!";
+ }catch{
+  $("copy").textContent="Copy not available in this browser.";
+ }
+};
+
+$("save").onclick=()=>{
+ if(!currentResult)return;
+ const projects=getProjects();
+ projects.unshift({
+  title:currentTool,
+  text:currentResult,
+  date:new Date().toISOString()
+ });
+ localStorage.setItem(projectsKey(),JSON.stringify(projects));
+ $("save").textContent="Saved!";
+};
+
+</script>
+
