@@ -3,502 +3,110 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#100b20">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6d28d9">
+<link rel="manifest" href="./manifest.json">
 <title>AI Creator</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#100b20;color:#fff;
- font-family:Arial,sans-serif;min-height:100vh;
-}
-header{
- padding:24px 20px;
- background:linear-gradient(130deg,#6829c7,#29104c);
- border-bottom:1px solid #7544b5;
-}
-header h1{margin:0;font-size:27px}
-header p{margin:8px 0 0;color:#e1d1ff;font-size:13px}
-main{max-width:760px;margin:auto;padding:16px 16px 100px}
-.card{
- background:linear-gradient(145deg,#261a40,#19132e);
- border:1px solid #49316c;border-radius:20px;
- padding:19px;margin:15px 0;
- box-shadow:0 8px 25px #0005;
-}
-h2{font-size:19px;color:#dfccff;margin-top:0}
-input,select,textarea{
- width:100%;padding:14px;margin:7px 0;
- border:1px solid #514071;border-radius:12px;
- background:#151027;color:white;font-size:15px;
-}
-textarea{min-height:115px;resize:vertical}
-button{
- width:100%;padding:14px;margin:7px 0;
- border:0;border-radius:12px;
- background:linear-gradient(100deg,#925cf5,#6726cf);
- color:white;font-size:15px;font-weight:bold;
- cursor:pointer;
-}
-button.secondary{background:#34234f;border:1px solid #684c91}
-button:disabled{opacity:.6}
-.row{display:flex;gap:8px}
-.row button{flex:1}
+body{margin:0;background:#100824;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#1b1030;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+.logo{font-size:23px;font-weight:bold;color:#c084fc}
+main{max-width:800px;margin:auto;padding:18px 15px 100px}
+.card{background:#211535;border:1px solid #493464;border-radius:18px;padding:18px;margin:14px 0}
+.hero{padding:24px;border-radius:20px;background:linear-gradient(135deg,#5122a5,#a21caf)}
+h1{font-size:28px}
+input,textarea{width:100%;padding:14px;background:#160d28;border:1px solid #493464;border-radius:12px;color:white;margin:9px 0 16px}
+textarea{min-height:130px}
+button{padding:13px 17px;border:0;border-radius:12px;background:linear-gradient(110deg,#7c3aed,#c026d3);color:white;font-weight:bold;cursor:pointer}
+.secondary{background:#493464}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tool{text-align:left;background:#211535;border:1px solid #493464;min-height:105px}
+.tool b,.tool small{display:block;margin-top:9px}
+.tool span{font-size:24px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#1b1030;display:flex;justify-content:space-around;padding:12px 4px}
+.nav button{background:transparent;padding:8px;font-size:12px}
+.result{white-space:pre-wrap;line-height:1.6;background:#160d28;padding:14px;border-radius:12px}
+.muted,.status{color:#c4b5d8;font-size:13px}
 .hidden{display:none!important}
-.small{font-size:13px;color:#bdb0d7}
-#status,#result{white-space:pre-wrap;overflow-wrap:anywhere}
-#result{line-height:1.7;color:#eee5ff}
-.welcome{
- background:linear-gradient(120deg,#5223a0,#281449);
- border-radius:20px;padding:20px;margin:15px 0;
-}
-.welcome h2{font-size:23px;color:white;margin-bottom:7px}
-.tool-grid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:10px;margin:12px 0;
-}
-.tool-tile{
- background:#2a1c45;border:1px solid #503474;
- border-radius:15px;padding:14px 8px;
- text-align:center;cursor:pointer;color:#eee;
- font-size:13px;
-}
-.tool-tile span{display:block;font-size:24px;margin-bottom:8px}
-nav{
- position:fixed;bottom:0;left:0;right:0;
- display:flex;justify-content:space-around;
- background:#1b1230;border-top:1px solid #49316c;
- padding:9px 4px max(9px,env(safe-area-inset-bottom));
- z-index:10;
-}
-nav button{
- background:transparent;box-shadow:none;
- color:#c8b5e9;font-size:12px;padding:8px 3px;margin:0;
-}
-nav button.active{color:#c49aff}
-.section-title{margin:22px 2px 10px;font-size:17px;color:#d9c6ff}
-.project{
- padding:13px;margin:10px 0;background:#211735;
- border-radius:12px;border:1px solid #49316c;
-}
-a{color:#c4a7ff}
 </style>
- <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#6d28d9">
-<meta name="mobile-web-app-capable" content="yes">
 </head>
-
 <body>
-
 <header>
- <h1>✨ AI Creator</h1>
- <p>Create something amazing with AI</p>
+ <div class="logo">✨ AI Creator</div>
+ <button id="logout" class="hidden">Logout</button>
 </header>
-
 <main>
-
-<section id="authArea" class="card">
- <h2>Welcome to AI Creator 💜</h2>
- <p class="small">Sign in to start creating.</p>
- <input id="email" type="email" placeholder="Email address">
- <input id="password" type="password" placeholder="Password">
- <div class="row">
-  <button id="loginBtn">Login</button>
-  <button id="signupBtn" class="secondary">Sign Up</button>
+<section id="auth">
+ <div class="hero">
+  <h1>Welcome to AI Creator 🚀</h1>
+  <p>Your creative AI assistant.</p>
  </div>
- <button id="googleBtn" class="secondary">Continue with Google</button>
- <button id="resetBtn" class="secondary">Forgot Password?</button>
- <p id="authStatus" class="small">Please log in or create an account.</p>
+ <div class="card">
+  <h2 id="authTitle">Login</h2>
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+  <button id="authBtn" style="width:100%">Login</button>
+  <button id="googleBtn" class="secondary" style="width:100%;margin-top:10px">Continue with Google</button>
+  <p id="authStatus" class="status"></p>
+  <p id="toggleAuth" class="muted">New user? Create account</p>
+  <p id="resetPassword" class="muted">Forgot password?</p>
+ </div>
 </section>
 
-<section id="appArea" class="hidden">
-
- <div class="welcome">
-  <h2>Hello, Creator! 👋</h2>
-  <p>What amazing thing will you create today?</p>
-  <p class="small" id="userEmail"></p>
- </div>
-
- <section id="homePage">
-  <h2 class="section-title">Your Creative Studio</h2>
-  <div class="tool-grid">
-   <div class="tool-tile" data-tool="Caption Maker"><span>✍️</span>Caption Maker</div>
-   <div class="tool-tile" data-tool="Hashtag Ideas"><span>#️⃣</span>Hashtag Ideas</div>
-   <div class="tool-tile" data-tool="Reel/Video Ideas"><span>🎬</span>Reel Ideas</div>
-   <div class="tool-tile" data-tool="Script Writer"><span>📝</span>Script Writer</div>
-   <div class="tool-tile" data-tool="Image Prompts"><span>🎨</span>Image Prompts</div>
-   <div class="tool-tile" data-tool="Logo Prompts"><span>💎</span>Logo Prompts</div>
-   <div class="tool-tile" data-tool="Photo Edit Ideas"><span>📸</span>Photo Edit Ideas</div>
-   <div class="tool-tile" data-tool="Story Writer"><span>📖</span>Story Writer</div>
-   <div class="tool-tile" data-tool="Content Planner"><span>📅</span>Content Planner</div>
+<section id="app" class="hidden">
+ <section id="home">
+  <div class="hero">
+   <h1>Hello, Creator! 💜</h1>
+   <p>What would you like to create today?</p>
   </div>
+  <h2>Creative tools</h2>
+  <div class="grid" id="toolGrid"></div>
+ </section>
+
+ <section id="create" class="hidden">
   <div class="card">
-   <h2>💡 Creative tip</h2>
-   <p class="small">Give AI a clear topic and style to get better content.</p>
+   <button id="back" class="secondary">← Back</button>
+   <h2 id="toolTitle">Create content</h2>
+   <textarea id="prompt" placeholder="Describe what you want to create..."></textarea>
+   <input id="style" placeholder="Style or platform (optional)">
+   <button id="generate" style="width:100%">✨ Generate with AI</button>
+   <p id="generateStatus" class="status"></p>
+  </div>
+  <div id="resultCard" class="card hidden">
+   <h3>Your result</h3>
+   <div id="result" class="result"></div>
+   <button id="copy">Copy result</button>
+   <button id="save" class="secondary">Save project</button>
   </div>
  </section>
 
- <section id="createPage" class="hidden">
-  <div class="card">
-   <h2>✨ Create with AI</h2>
-   <label for="tool">Select your tool</label>
-   <select id="tool">
-    <option>Caption Maker</option>
-    <option>Hashtag Ideas</option>
-    <option>Reel/Video Ideas</option>
-    <option>Script Writer</option>
-    <option>Image Prompts</option>
-    <option>Logo Prompts</option>
-    <option>Photo Edit Ideas</option>
-    <option>Story Writer</option>
-    <option>Content Planner</option>
-   </select>
-   <label for="topic">Your topic</label>
-   <textarea id="topic" placeholder="Describe what you want to create..."></textarea>
-   <label for="style">Choose a style</label>
-   <select id="style">
-    <option>Simple and friendly</option>
-    <option>Professional</option>
-    <option>Creative</option>
-    <option>Funny</option>
-    <option>Inspirational</option>
-    <option>Short and catchy</option>
-   </select>
-   <button id="generateBtn">✨ Generate with AI</button>
-   <p id="status" class="small">Ready to create.</p>
-  </div>
-
-  <div class="card">
-   <h2>🌟 Your Result</h2>
-   <div id="result">Your generated content will appear here.</div>
-   <div class="row">
-    <button id="copyBtn" class="secondary">Copy</button>
-    <button id="saveBtn" class="secondary">Save</button>
-   </div>
-  </div>
+ <section id="projects" class="hidden">
+  <h2>📁 Saved projects</h2>
+  <div id="projectList"></div>
  </section>
 
- <section id="projectsPage" class="hidden">
+ <section id="settings" class="hidden">
+  <h2>⚙️ Settings</h2>
   <div class="card">
-   <h2>💾 Saved Projects</h2>
-   <div id="savedProjects" class="small">No saved projects yet.</div>
+   <h3>AI Backend</h3>
+   <label>Cloudflare Worker URL</label>
+   <input id="endpoint" placeholder="https://your-worker.workers.dev">
+   <button id="saveEndpoint">Save Backend URL</button>
+   <p id="settingsStatus" class="status"></p>
+  </div>
+  <div class="card">
+   <h3>Account</h3>
+   <p id="userEmail" class="muted"></p>
+   <button id="logout2">Logout</button>
   </div>
  </section>
-
- <section id="settingsPage" class="hidden">
-  <div class="card">
-   <h2>⚙️ Settings</h2>
-   <p class="small">AI Backend Connection</p>
-   <input id="endpoint" type="url" placeholder="Cloudflare Worker URL">
-   <button id="saveEndpointBtn">Save Backend URL</button>
-   <p id="connectionStatus" class="small"></p>
-   <hr style="border-color:#49316c">
-   <p class="small">Signed in as <span id="settingsEmail"></span></p>
-   <button id="logoutBtn" class="secondary">Logout</button>
-  </div>
- </section>
-
 </section>
 </main>
 
-<nav id="bottomNav" class="hidden">
- <button data-page="homePage" class="active">🏠<br>Home</button>
- <button data-page="createPage">✨<br>Create</button>
- <button data-page="projectsPage">💾<br>Projects</button>
- <button data-page="settingsPage">⚙️<br>Settings</button>
+<nav id="nav" class="nav hidden">
+ <button data-page="home">🏠<br>Home</button>
+ <button data-page="create">✨<br>Create</button>
+ <button data-page="projects">📁<br>Projects</button>
+ <button data-page="settings">⚙️<br>Settings</button>
 </nav>
-
-<script type="module">
-import {initializeApp}
- from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
- getAuth,createUserWithEmailAndPassword,
- signInWithEmailAndPassword,GoogleAuthProvider,
- signInWithPopup,sendPasswordResetEmail,
- signOut,onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-const firebaseConfig={
- apiKey:"AIzaSyAOy2awRaG5gntYf3qx1ZkhIKAM7gObfBs",
- authDomain:"ai-creator-aed82.firebaseapp.com",
- projectId:"ai-creator-aed82",
- storageBucket:"ai-creator-aed82.firebasestorage.app",
- messagingSenderId:"685700807651",
- appId:"1:685700807651:web:1c65714668f457d1c3fed6",
- measurementId:"G-1GCL8JGZ0E"
-};
-
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const googleProvider=new GoogleAuthProvider();
-const $=id=>document.getElementById(id);
-
-let currentUser=null;
-let currentResult="";
-
-function authMessage(message){
- $("authStatus").textContent=message;
-}
-
-function endpointKey(){
- return "ai_creator_endpoint";
-}
-
-function projectsKey(){
- return currentUser?"ai_creator_projects_"+currentUser.uid:"";
-}
-
-function getProjects(){
- try{
-  return JSON.parse(localStorage.getItem(projectsKey())||"[]");
- }catch{
-  return [];
- }
-}
-
-function navigate(page){
- ["homePage","createPage","projectsPage","settingsPage"]
- .forEach(id=>$(id).classList.toggle("hidden",id!==page));
-
- document.querySelectorAll("#bottomNav button").forEach(button=>{
-  button.classList.toggle("active",button.dataset.page===page);
- });
-
- if(page==="projectsPage") loadProjects();
-}
-
-document.querySelectorAll("#bottomNav button").forEach(button=>{
- button.addEventListener("click",()=>navigate(button.dataset.page));
-});
-
-document.querySelectorAll(".tool-tile").forEach(tile=>{
- tile.addEventListener("click",()=>{
-  $("tool").value=tile.dataset.tool;
-  navigate("createPage");
- });
-});
-
-$("signupBtn").addEventListener("click",async()=>{
- const email=$("email").value.trim();
- const password=$("password").value;
- if(!email||!password)return authMessage("Enter email and password.");
- try{
-  authMessage("Creating account...");
-  await createUserWithEmailAndPassword(auth,email,password);
-  authMessage("Account created!");
- }catch(error){
-  authMessage(error.message);
- }
-});
-
-$("loginBtn").addEventListener("click",async()=>{
- const email=$("email").value.trim();
- const password=$("password").value;
- if(!email||!password)return authMessage("Enter email and password.");
- try{
-  authMessage("Logging in...");
-  await signInWithEmailAndPassword(auth,email,password);
-  authMessage("Login successful!");
- }catch(error){
-  authMessage(error.message);
- }
-});
-
-$("googleBtn").addEventListener("click",async()=>{
- try{
-  authMessage("Opening Google sign-in...");
-  await signInWithPopup(auth,googleProvider);
- }catch(error){
-  authMessage(error.message);
- }
-});
-
-$("resetBtn").addEventListener("click",async()=>{
- const email=$("email").value.trim();
- if(!email)return authMessage("Enter your email first.");
- try{
-  await sendPasswordResetEmail(auth,email);
-  authMessage("Password reset email sent.");
- }catch(error){
-  authMessage(error.message);
- }
-});
-
-$("logoutBtn").addEventListener("click",async()=>{
- try{
-  await signOut(auth);
- }catch(error){
-  $("status").textContent=error.message;
- }
-});
-
-onAuthStateChanged(auth,user=>{
- currentUser=user;
- $("authArea").classList.toggle("hidden",!!user);
- $("appArea").classList.toggle("hidden",!user);
- $("bottomNav").classList.toggle("hidden",!user);
-
- if(user){
-  $("userEmail").textContent=user.email||"Google user";
-  $("settingsEmail").textContent=user.email||"Google user";
-  navigate("homePage");
- }
-});
-
-$("saveEndpointBtn").addEventListener("click",()=>{
- const url=$("endpoint").value.trim();
- if(!url.startsWith("https://")){
-  $("connectionStatus").textContent="Enter a valid HTTPS Worker URL.";
-  return;
- }
- localStorage.setItem(endpointKey(),url);
- $("connectionStatus").textContent="Backend URL saved on this phone.";
-});
-
-const savedEndpoint=localStorage.getItem(endpointKey());
-if(savedEndpoint){
- $("endpoint").value=savedEndpoint;
- $("connectionStatus").textContent="Backend URL saved. Ready to use.";
-}
-
-$("generateBtn").addEventListener("click",generate);
-
-async function generate(){
- const button=$("generateBtn");
- const url=$("endpoint").value.trim();
- const topic=$("topic").value.trim();
- const tool=$("tool").value;
- const style=$("style").value;
-
- if(!url){
-  $("status").textContent="Add your Worker URL in Settings first.";
-  return;
- }
- if(!topic){
-  $("status").textContent="Please enter your topic.";
-  return;
- }
-
- button.disabled=true;
- button.textContent="Generating...";
- $("status").textContent="Connecting to AI...";
- $("result").textContent="";
-
- try{
-  const response=await fetch(url,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({tool,topic,style})
-  });
-
-  const data=await response.json().catch(()=>({}));
-
-  if(!response.ok){
-   throw new Error(data.error||"Server error: "+response.status);
-  }
-  if(data.success===false){
-   throw new Error(data.error||"AI generation failed.");
-  }
-  if(typeof data.text!=="string"||!data.text){
-   throw new Error("No generated text received.");
-  }
-
-  currentResult=data.text;
-  $("result").textContent=currentResult;
-  $("status").textContent="🎉 Your content is ready!";
- }catch(error){
-  $("status").textContent="Error: "+error.message;
- }finally{
-  button.disabled=false;
-  button.textContent="✨ Generate with AI";
- }
-}
-
-$("copyBtn").addEventListener("click",async()=>{
- if(!currentResult){
-  $("status").textContent="Nothing to copy yet.";
-  return;
- }
- try{
-  await navigator.clipboard.writeText(currentResult);
-  $("status").textContent="Copied successfully!";
- }catch{
-  $("status").textContent="Clipboard unavailable in this browser.";
- }
-});
-
-$("saveBtn").addEventListener("click",()=>{
- if(!currentUser||!currentResult){
-  $("status").textContent="Generate content before saving.";
-  return;
- }
-
- const projects=getProjects();
- projects.unshift({
-  tool:$("tool").value,
-  topic:$("topic").value.trim(),
-  text:currentResult,
-  date:new Date().toLocaleString()
- });
-
- localStorage.setItem(projectsKey(),JSON.stringify(projects));
- $("status").textContent="Project saved!";
-});
-
-function loadProjects(){
- const projects=getProjects();
- const container=$("savedProjects");
- container.innerHTML="";
-
- if(!projects.length){
-  container.textContent="No saved projects yet.";
-  return;
- }
-
- projects.forEach((project,index)=>{
-  const item=document.createElement("div");
-  item.className="project";
-
-  const title=document.createElement("strong");
-  title.textContent=project.tool+" • "+project.date;
-
-  const text=document.createElement("p");
-  text.textContent=project.text;
-
-  const open=document.createElement("button");
-  open.className="secondary";
-  open.textContent="Open project";
-  open.addEventListener("click",()=>{
-   currentResult=project.text;
-   $("result").textContent=project.text;
-   $("topic").value=project.topic||"";
-   $("tool").value=project.tool;
-   navigate("createPage");
-  });
-
-  const remove=document.createElement("button");
-  remove.className="secondary";
-  remove.textContent="Delete project";
-  remove.addEventListener("click",()=>{
-   const updated=getProjects();
-   updated.splice(index,1);
-   localStorage.setItem(projectsKey(),JSON.stringify(updated));
-   loadProjects();
-  });
-
-  item.append(title,text,open,remove);
-  container.appendChild(item);
- });
-}
-</script>
- <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
- </script>
-</body>
-</html>
