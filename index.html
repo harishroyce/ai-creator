@@ -35,4 +35,44 @@ async function generate(){const t=topic.value.trim(),s=tone.value;if(!t){workSta
 function saveEndpoint(){const v=endpoint.value.trim();if(v&&!/^https:\/\//i.test(v)){connectionStatus.textContent='Please use a secure https:// address.';return}if(v)localStorage.setItem('aicreator_endpoint',v);else localStorage.removeItem('aicreator_endpoint');connectionStatus.textContent=v?'Backend URL saved on this phone.':'Using local demo mode.'}
 function getDrafts(){try{return JSON.parse(localStorage.getItem('aicreator_drafts')||'[]')}catch(e){return []}}function saveDraft(){const a=getDrafts();a.unshift({title:configs[current][0],text:result.value,date:new Date().toLocaleString()});localStorage.setItem('aicreator_drafts',JSON.stringify(a.slice(0,30)));alert('Draft saved on this phone.');showSaved()}function showSaved(){const a=getDrafts();savedList.innerHTML=a.length?'': '<p class="muted small">Your saved drafts will appear here on this device.</p>';a.forEach((d,i)=>{const el=document.createElement('div');el.className='saved';const title=document.createElement('strong');title.textContent=d.title;const p=document.createElement('p');p.className='small muted';p.textContent=d.text.slice(0,110)+(d.text.length>110?'…':'');const b=document.createElement('button');b.className='danger small';b.textContent='Delete';b.onclick=()=>{const x=getDrafts();x.splice(i,1);localStorage.setItem('aicreator_drafts',JSON.stringify(x));showSaved()};el.append(title,p,b);savedList.append(el)})}async function copyResult(){try{await navigator.clipboard.writeText(result.value);workStatus.textContent='Copied.'}catch(e){result.select();document.execCommand('copy');workStatus.textContent='Copy attempted; select and copy if needed.'}}
 const endpoint=document.getElementById('endpoint'),savedEndpoint=localStorage.getItem('aicreator_endpoint');if(savedEndpoint){endpoint.value=savedEndpoint;connectionStatus.textContent='Backend URL saved. Ready to test.'}showSaved();
-</script></body></html>
+</script></body>
+  <!-- AI Creator Firebase Authentication -->
+<script type="module">
+  import { initializeApp } from
+    "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "ai-creator-aed82.firebaseapp.com",
+    projectId: "ai-creator-aed82",
+    storageBucket: "ai-creator-aed82.firebasestorage.app",
+    messagingSenderId: "685700807651",
+    appId: "1:685700807651:web:1c65714668f457d1c3fed6",
+    measurementId: "G-1GCL8JGZ0E"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const googleProvider = new GoogleAuthProvider();
+
+  window.aiCreatorAuth = {
+    signup: (email, password) =>
+      createUserWithEmailAndPassword(auth, email, password),
+    login: (email, password) =>
+      signInWithEmailAndPassword(auth, email, password),
+    googleLogin: () => signInWithPopup(auth, googleProvider),
+    logout: () => signOut(auth),
+    watch: (callback) => onAuthStateChanged(auth, callback)
+  };
+</script>
+</html>
