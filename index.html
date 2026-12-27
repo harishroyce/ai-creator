@@ -1,119 +1,132 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#6d28d9">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Creator</title>
 <style>
-:root{--bg:#100b20;--panel:#211638;--purple:#8b5cf6;--pink:#ec4899;--text:#fff;--muted:#c9bddd}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 10% 0%,#54217c 0,transparent 35%),linear-gradient(150deg,#100b20,#17102b 60%,#24103a);color:var(--text);font:15px system-ui,Arial,sans-serif;min-height:100vh}
-.wrap{max-width:900px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 15px calc(34px + env(safe-area-inset-bottom))}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.logo{font-size:21px;font-weight:900;letter-spacing:.3px}.logo span{color:#f0abfc}
-.pill{font-size:11px;color:#f5d0fe;border:1px solid #9d69c8;border-radius:30px;padding:7px 10px}
-h1{font-size:clamp(29px,7vw,42px);line-height:1.08;margin:30px 0 8px}
-.grad{background:linear-gradient(90deg,#c4b5fd,#f0abfc,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub,.muted{color:var(--muted)}.sub{margin:0 0 22px;line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.tile{border:1px solid #60437e;border-radius:18px;padding:15px;background:linear-gradient(145deg,#392454,#201632);min-height:126px;cursor:pointer}
-.tile:active{transform:scale(.98)}.ico{font-size:26px}.tile h3{font-size:15px;margin:8px 0 4px}.tile p{font-size:12px;color:#cbbbdc;margin:0;line-height:1.4}
-.section{margin-top:25px}.section h2{font-size:18px}
-.panel{background:#211638;border:1px solid #56386f;border-radius:18px;padding:15px}
-.tool{display:none}.tool.active{display:block}
-.back,button{border:0;border-radius:12px;padding:12px 15px;font-weight:750;color:white;background:linear-gradient(90deg,#7c3aed,#db489d);font-size:14px;cursor:pointer}
-.back{background:#3b2a51;margin-bottom:12px}
-.field{display:block;margin:14px 0 6px;font-weight:650}
-input,textarea,select{width:100%;background:#120d20;border:1px solid #684c82;border-radius:11px;color:#fff;padding:12px;font:inherit;margin:7px 0 10px}
-textarea{min-height:150px;resize:vertical}button:disabled{opacity:.55}.wide{width:100%;margin-top:7px}
-.status{font-size:12px;color:#d8c8e8;line-height:1.5}.draft{white-space:pre-wrap;overflow-wrap:anywhere}
-.saved{padding:11px 0;border-bottom:1px solid #4b365f}.small{font-size:12px}.danger{background:#4b2945}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}.hide{display:none!important}
-.notice{border:1px solid #7552a0;background:#291b40;border-radius:12px;padding:11px;font-size:12px;color:#e4d5f5;line-height:1.5}
-a{color:#e9c5ff}
-#loginScreen{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#171044,#7138b8,#e33b91);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
-.loginPanel{background:white;color:#222;padding:26px;border-radius:22px;width:100%;max-width:390px;text-align:center}
-.loginPanel h1{margin:5px 0 8px;font-size:30px}.loginPanel p{color:#555;font-size:14px}
-.loginPanel input{background:#fff;color:#222;border:1px solid #ddd;margin:7px 0}
-.loginPanel button{width:100%;margin-top:9px}.loginPanel .google{background:#333}
-.loginPanel .switch{background:transparent;color:#7138b8;padding:5px}
-#authMessage{color:#b42318;overflow-wrap:anywhere}
-#userBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;margin:15px 0;border:1px solid #684c82;border-radius:12px;background:#211638}
-#userBar button{padding:9px 13px}
-@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding-top:28px}}
+body{margin:0;font-family:Arial,sans-serif;background:#101322;color:#fff}
+header{padding:20px;text-align:center;background:#191e35}
+h1{margin:0;color:#9b8cff}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:#1c223b;padding:18px;border-radius:14px;margin:14px 0}
+input,select,textarea,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:9px;font-size:15px}
+input,select,textarea{background:#303752;color:white}
+textarea{min-height:120px;resize:vertical}
+button{background:#7965f2;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#39415f}
+button:disabled{opacity:.6}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+.hidden{display:none}
+#status,#result{white-space:pre-wrap;overflow-wrap:anywhere}
+.small{font-size:13px;color:#b9bfd5}
+h2{font-size:19px}
+a{color:#b8aaff}
 </style>
 </head>
 <body>
+<header>
+<h1>✨ AI Creator</h1>
+<p>Your personal content creation assistant</p>
+</header>
 
-<div id="loginScreen">
-  <div class="loginPanel">
-    <h1>✨ AI Creator</h1>
-    <p id="authHeading">Welcome back! Log in to continue.</p>
-    <div id="nameWrap" class="hide"><input id="authName" type="text" placeholder="Your name" autocomplete="name"></div>
-    <input id="authEmail" type="email" placeholder="Email address" autocomplete="email">
-    <input id="authPassword" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password">
-    <button id="loginButton">Login</button>
-    <button id="signupButton">Create Account</button>
-    <button id="googleButton" class="google">Continue with Google</button>
-    <button id="forgotButton" class="switch">Forgot password?</button>
-    <button id="modeButton" class="switch">New here? Create an account</button>
-    <p id="authMessage" aria-live="polite"></p>
-  </div>
+<main>
+<section id="authArea" class="card">
+<h2>Login / Create Account</h2>
+<p class="small">Sign in to use your creator workspace.</p>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<div class="row">
+<button id="loginBtn">Login</button>
+<button id="signupBtn" class="secondary">Sign Up</button>
 </div>
-
-<main class="wrap">
-<header class="top"><div class="logo">✦ AI <span>CREATOR</span></div><div class="pill">CREATOR STUDIO · 4.0</div></header>
-<div id="userBar" class="hide"><span id="userInfo">Welcome!</span><button id="logoutButton">Logout</button></div>
-
-<section id="home">
-<h1>Create anything.<br><span class="grad">Imagine more.</span></h1>
-<p class="sub">Your colorful workspace for ideas, captions, stories and creative prompts.</p>
-<div class="grid">
-<div class="tile" onclick="openTool('caption')"><div class="ico">✍️</div><h3>AI Caption Maker</h3><p>Write engaging social captions.</p></div>
-<div class="tile" onclick="openTool('hashtags')"><div class="ico">#️⃣</div><h3>Hashtag Ideas</h3><p>Discover relevant tag ideas.</p></div>
-<div class="tile" onclick="openTool('reels')"><div class="ico">🎬</div><h3>Reel & Video Ideas</h3><p>Plan short-form content.</p></div>
-<div class="tile" onclick="openTool('script')"><div class="ico">📝</div><h3>Script Writer</h3><p>Draft video and voiceover scripts.</p></div>
-<div class="tile" onclick="openTool('image')"><div class="ico">🎨</div><h3>Image Creator Prompts</h3><p>Describe visuals for an image AI.</p></div>
-<div class="tile" onclick="openTool('logo')"><div class="ico">💎</div><h3>Logo Maker Prompts</h3><p>Plan a brand identity.</p></div>
-<div class="tile" onclick="openTool('photo')"><div class="ico">🖼️</div><h3>Photo Edit Ideas</h3><p>Write clear photo-edit instructions.</p></div>
-<div class="tile" onclick="openTool('story')"><div class="ico">📖</div><h3>Story Writer</h3><p>Create story concepts and drafts.</p></div>
-<div class="tile" onclick="openTool('planner')"><div class="ico">🗓️</div><h3>Content Planner</h3><p>Organise a seven-day plan.</p></div>
-</div>
-<div class="section"><h2>💾 My Creations</h2><div class="panel" id="savedList"><p class="muted small">Your saved drafts will appear here.</p></div></div>
-<div class="section"><h2>⚙️ AI connection</h2><div class="panel">
-<p class="status">Online AI is not connected yet. When you have a secure backend URL, add it here. Never paste an AI API key into this page.</p>
-<label class="field" for="endpoint">Your secure backend URL (optional)</label>
-<input id="endpoint" type="url" placeholder="https://your-server.example/api/generate">
-<button onclick="saveEndpoint()">Save connection</button><p id="connectionStatus" class="status">Using local demo mode.</p>
-</div></div>
-<div class="section notice">Free starter version. Drafts are saved in this browser on this phone, separately for each signed-in account. They are not yet synced between devices. Real AI generation needs a secure online backend and an AI service.</div>
+<button id="googleBtn" class="secondary">Continue with Google</button>
+<button id="resetBtn" class="secondary">Reset Password</button>
+<p id="authStatus" class="small">Please log in or create an account.</p>
 </section>
 
-<section id="tool" class="tool">
-<button class="back" onclick="goHome()">← Dashboard</button>
-<div class="panel">
-<h2 id="toolTitle">Creator tool</h2><p id="toolDesc" class="muted small"></p>
-<label class="field" for="topic">What do you want to create?</label>
-<textarea id="topic" placeholder="Example: a travel reel about Hyderabad street food"></textarea>
-<label class="field" for="tone">Style</label>
-<select id="tone"><option>Creative and engaging</option><option>Professional</option><option>Funny and playful</option><option>Simple and friendly</option><option>Cinematic</option><option>Luxury</option><option>Inspirational</option></select>
-<button class="wide" id="generateBtn" onclick="generate()">✨ Create draft</button>
-<p id="workStatus" class="status" aria-live="polite"></p>
-<div id="resultWrap" class="hide"><label class="field" for="result">Your result</label><textarea id="result"></textarea><div class="row"><button onclick="saveDraft()">💾 Save draft</button><button class="danger" onclick="copyResult()">Copy text</button></div></div>
-<p class="status">If no secure AI backend is connected, this tool creates a sample draft so you can test the app layout.</p>
+<section id="appArea" class="hidden">
+<div class="card">
+<div class="row">
+<div style="flex:1">
+<strong>Account</strong>
+<p id="userEmail" class="small"></p>
+</div>
+<button id="logoutBtn" style="max-width:110px">Logout</button>
+</div>
+</div>
+
+<div class="card">
+<h2>AI Creator Tools</h2>
+<label for="tool">Choose a tool</label>
+<select id="tool">
+<option value="Caption Maker">Caption Maker</option>
+<option value="Hashtag Ideas">Hashtag Ideas</option>
+<option value="Reel/Video Ideas">Reel / Video Ideas</option>
+<option value="Script Writer">Script Writer</option>
+<option value="Image Prompts">Image Prompts</option>
+<option value="Logo Prompts">Logo Prompts</option>
+<option value="Photo Edit Ideas">Photo Edit Ideas</option>
+<option value="Story Writer">Story Writer</option>
+<option value="Content Planner">Content Planner</option>
+</select>
+
+<label for="topic">What is your content about?</label>
+<textarea id="topic" placeholder="Example: A beautiful sunset at the beach"></textarea>
+
+<label for="style">Choose a style</label>
+<select id="style">
+<option>Simple and friendly</option>
+<option>Professional</option>
+<option>Creative</option>
+<option>Funny</option>
+<option>Inspirational</option>
+<option>Short and catchy</option>
+</select>
+
+<button id="generateBtn">✨ Generate with AI</button>
+<p id="status" class="small">Ready.</p>
+</div>
+
+<div class="card">
+<h2>Your Result</h2>
+<div id="result">Your generated content will appear here.</div>
+<div class="row">
+<button id="copyBtn" class="secondary">Copy Result</button>
+<button id="saveBtn" class="secondary">Save Project</button>
+</div>
+</div>
+
+<div class="card">
+<h2>Saved Projects</h2>
+<div id="savedProjects" class="small">No saved projects yet.</div>
+</div>
+
+<div class="card">
+<h2>AI Connection</h2>
+<p class="small">Enter your Cloudflare Worker URL. This is saved only on this phone.</p>
+<input id="endpoint" type="url" placeholder="https://your-worker.workers.dev">
+<button id="saveEndpointBtn" class="secondary">Save Backend URL</button>
+<p id="connectionStatus" class="small"></p>
 </div>
 </section>
 </main>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
-  sendPasswordResetEmail, updateProfile
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  sendPasswordResetEmail,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAOy2awRaG5gntYf3qx1ZkhIKAM7gObfBs",
@@ -130,295 +143,248 @@ const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
 
 const $ = id => document.getElementById(id);
-let signupMode = false;
 let currentUser = null;
+let currentResult = "";
 
-function authMessage(message) { $("authMessage").textContent = message; }
-function setMode(signup) {
-  signupMode = signup;
-  $("nameWrap").classList.toggle("hide", !signup);
-  $("loginButton").classList.toggle("hide", signup);
-  $("signupButton").classList.toggle("hide", !signup);
-  $("authHeading").textContent = signup ? "Create your free account." : "Welcome back! Log in to continue.";
-  $("modeButton").textContent = signup ? "Already registered? Login" : "New here? Create an account";
-  authMessage("");
+function showAuthMessage(message) {
+  $("authStatus").textContent = message;
 }
-$("modeButton").addEventListener("click", () => setMode(!signupMode));
 
-$("signupButton").addEventListener("click", async () => {
-  const email = $("authEmail").value.trim();
-  const password = $("authPassword").value;
-  const name = $("authName").value.trim();
-  if (!email || !password) return authMessage("Enter your email and password.");
-  if (password.length < 6) return authMessage("Password must be at least 6 characters.");
+function endpointKey() {
+  return "ai_creator_endpoint";
+}
+
+function projectsKey() {
+  return currentUser ? "ai_creator_projects_" + currentUser.uid : "";
+}
+
+function setBusy(button, busy, label) {
+  button.disabled = busy;
+  if (busy) {
+    button.dataset.oldText = button.textContent;
+    button.textContent = label;
+  } else {
+    button.textContent = button.dataset.oldText || label;
+  }
+}
+
+$("signupBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password) return showAuthMessage("Enter your email and password.");
   try {
-    const credential = await createUserWithEmailAndPassword(auth, email, password);
-    if (name) await updateProfile(credential.user, { displayName: name });
-  } catch (error) { authMessage(error.message); }
+    showAuthMessage("Creating account...");
+    await createUserWithEmailAndPassword(auth, email, password);
+    showAuthMessage("Account created successfully!");
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
 });
 
-$("loginButton").addEventListener("click", async () => {
-  const email = $("authEmail").value.trim();
-  const password = $("authPassword").value;
-  if (!email || !password) return authMessage("Enter your email and password.");
-  try { await signInWithEmailAndPassword(auth, email, password); }
-  catch (error) { authMessage(error.message); }
+$("loginBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password) return showAuthMessage("Enter your email and password.");
+  try {
+    showAuthMessage("Logging in...");
+    await signInWithEmailAndPassword(auth, email, password);
+    showAuthMessage("Login successful!");
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
 });
 
-$("googleButton").addEventListener("click", async () => {
-  try { await signInWithPopup(auth, googleProvider); }
-  catch (error) { authMessage(error.message); }
+$("googleBtn").addEventListener("click", async () => {
+  try {
+    showAuthMessage("Opening Google sign-in...");
+    await signInWithPopup(auth, googleProvider);
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
 });
 
-$("forgotButton").addEventListener("click", async () => {
-  const email = $("authEmail").value.trim();
-  if (!email) return authMessage("Enter your email address first.");
+$("resetBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if (!email) return showAuthMessage("Enter your email address first.");
   try {
     await sendPasswordResetEmail(auth, email);
-    authMessage("Password reset email sent. Check your inbox.");
-  } catch (error) { authMessage(error.message); }
+    showAuthMessage("Password reset email sent. Check your inbox.");
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
 });
 
-$("logoutButton").addEventListener("click", async () => {
-  try { await signOut(auth); }
-  catch (error) { alert(error.message); }
+$("logoutBtn").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    $("status").textContent = error.message;
+  }
 });
 
 onAuthStateChanged(auth, user => {
   currentUser = user;
-  $("loginScreen").classList.toggle("hide", !!user);
-  $("userBar").classList.toggle("hide", !user);
-  $("userInfo").textContent = user ? "Welcome, " + (user.displayName || user.email) : "";
-  if (user) showSaved();
-  else {
-    $("tool").classList.remove("active");
-    $("home").style.display = "block";
+  $("authArea").classList.toggle("hidden", !!user);
+  $("appArea").classList.toggle("hidden", !user);
+
+  if (user) {
+    $("userEmail").textContent = user.email || "Signed in with Google";
+    loadProjects();
   }
 });
 
-const configs = {
-  caption:["AI Caption Maker","Create a caption for a post."],
-  hashtags:["Hashtag Ideas","Suggest tags for your topic."],
-  reels:["Reel & Video Ideas","Plan a short-form video."],
-  script:["Script Writer","Draft a short video or voiceover script."],
-  image:["Image Creator Prompts","Create a detailed prompt for an image-generation service."],
-  logo:["Logo Maker Prompts","Describe a logo concept for a design tool."],
-  photo:["Photo Edit Ideas","Write editing instructions for a photo editor."],
-  story:["Story Writer","Create a story idea or short draft."],
-  planner:["7-Day Content Planner","Plan a week of social content."]
-};
-let current = "";
+$("saveEndpointBtn").addEventListener("click", () => {
+  const url = $("endpoint").value.trim();
+  if (!url.startsWith("https://")) {
+    $("connectionStatus").textContent = "Please enter a valid HTTPS Worker URL.";
+    return;
+  }
+  localStorage.setItem(endpointKey(), url);
+  $("connectionStatus").textContent = "Backend URL saved on this phone.";
+});
 
-function openTool(id) {
-  if (!currentUser) return;
-  current = id;
-  $("home").style.display = "none";
-  $("tool").classList.add("active");
-  $("toolTitle").textContent = configs[id][0];
-  $("toolDesc").textContent = configs[id][1];
-  $("topic").value = "";
-  $("resultWrap").classList.add("hide");
-  $("workStatus").textContent = "";
-  window.scrollTo(0,0);
-}
-function goHome() {
-  $("tool").classList.remove("active");
-  $("home").style.display = "block";
-  showSaved();
-  window.scrollTo(0,0);
-}
-window.openTool = openTool;
-window.goHome = goHome;
-
-function sample(t,s) {
-  const clean = t || "your topic";
-  return ({
-    caption:`${clean} ✨\nA fresh idea, a little inspiration, and a moment worth sharing.\n\nWhat do you think? Tell me below!\n\nStyle: ${s}`,
-    hashtags:`Suggested hashtags for ${clean}:\n#${clean.replace(/[^a-z0-9]/gi,"")} #ContentCreator #CreativeIdeas #Inspiration #ExploreMore #NewPost`,
-    reels:`REEL IDEA: ${clean}\n\nHook: Start with a surprising question.\nScene 1: Show the main subject.\nScene 2: Share three quick highlights.\nScene 3: End with a useful tip.\nCall to action: Ask viewers to comment.\nStyle: ${s}`,
-    script:`TITLE: ${clean}\n\nHOOK (0–3 sec): “Have you ever wondered about this?”\n\nINTRO: Introduce ${clean} in one clear sentence.\n\nMAIN: Share three useful points with examples.\n\nENDING: Summarise the key idea and invite viewers to follow.\n\nTone: ${s}`,
-    image:`IMAGE GENERATION PROMPT\nCreate a high-quality image about ${clean}. Composition: clear focal subject, balanced framing, rich details, beautiful lighting, cohesive colours. Mood: ${s}. Avoid clutter and unreadable text.`,
-    logo:`LOGO BRIEF\nDesign a memorable logo for: ${clean}. Style: ${s}. Use a simple recognisable symbol, clean typography, balanced spacing, and a versatile colour palette. It should work on light and dark backgrounds.`,
-    photo:`PHOTO EDIT INSTRUCTIONS\nEnhance this photo around the idea: ${clean}. Style: ${s}. Improve exposure, contrast, colour balance and clarity while keeping the subject natural. Do not change identity or add unwanted objects.`,
-    story:`STORY IDEA: ${clean}\n\nBeginning: Introduce an interesting character or situation.\nMiddle: Add a challenge or surprising discovery.\nEnding: Resolve the main conflict with a memorable lesson.\n\nWriting style: ${s}.`,
-    planner:`7-DAY CONTENT PLAN: ${clean}\n\nDay 1: Introduce the topic.\nDay 2: Share a beginner tip.\nDay 3: Post a behind-the-scenes moment.\nDay 4: Answer a common question.\nDay 5: Share a short story.\nDay 6: Create a reel or visual.\nDay 7: Recap and ask your audience what they want next.`
-  })[current];
+const savedEndpoint = localStorage.getItem(endpointKey());
+if (savedEndpoint) {
+  $("endpoint").value = savedEndpoint;
+  $("connectionStatus").textContent = "Backend URL saved. Ready to test.";
 }
 
-/* UPDATED AI GENERATION FUNCTION */
+$("generateBtn").addEventListener("click", generate);
+
 async function generate() {
-  const t = $("topic").value.trim();
-  const s = $("tone").value;
+  const button = $("generateBtn");
+  const url = $("endpoint").value.trim();
+  const topic = $("topic").value.trim();
+  const tool = $("tool").value;
+  const style = $("style").value;
 
-  if (!t) {
-    $("workStatus").textContent = "Please enter a topic first.";
+  if (!url) {
+    $("status").textContent = "Please enter and save your Worker URL first.";
+    return;
+  }
+  if (!topic) {
+    $("status").textContent = "Please enter a topic first.";
     return;
   }
 
-  $("generateBtn").disabled = true;
-  $("workStatus").textContent = "Connecting to AI…";
+  setBusy(button, true, "Generating...");
+  $("status").textContent = "Connecting to AI...";
+  $("result").textContent = "";
 
   try {
-    const url = localStorage.getItem("aicreator_endpoint");
-
-    if (!url) {
-      $("result").value = sample(t,s);
-      $("workStatus").textContent =
-        "Demo result created. Save your backend URL in AI connection to use live AI.";
-      $("resultWrap").classList.remove("hide");
-      return;
-    }
-
     const response = await fetch(url, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        tool: current,
-        topic: t,
-        style: s
-      })
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({tool, topic, style})
     });
 
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(
-        data.error ||
-        data.message ||
-        "Server returned " + response.status
-      );
+      throw new Error(data.error || data.message || "Server error: " + response.status);
     }
-
     if (data.success === false) {
       throw new Error(data.error || "AI generation failed.");
     }
-
     if (!data.text || typeof data.text !== "string") {
-      throw new Error("Server response did not contain valid text.");
+      throw new Error("The backend did not return generated text.");
     }
 
-    $("result").value = data.text;
-    $("workStatus").textContent = "Connected AI response received.";
-    $("resultWrap").classList.remove("hide");
-
+    currentResult = data.text;
+    $("result").textContent = currentResult;
+    $("status").textContent = "Done! Your content is ready.";
   } catch (error) {
-    $("result").value = sample(t,s);
-    $("workStatus").textContent =
-      "AI ERROR: " + (error.message || "Unknown error") +
-      ". Showing a demo result instead.";
-    $("resultWrap").classList.remove("hide");
-
+    $("status").textContent = "Error: " + error.message;
+    $("result").textContent = "Generation failed. Please check your Worker connection.";
   } finally {
-    $("generateBtn").disabled = false;
+    setBusy(button, false, "Generate with AI");
   }
 }
-window.generate = generate;
 
-function endpointKey() { return "aicreator_endpoint"; }
-function saveEndpoint() {
-  const value = $("endpoint").value.trim();
-
-  if (value && !/^https:\/\//i.test(value)) {
-    $("connectionStatus").textContent = "Please use a secure https:// address.";
+$("copyBtn").addEventListener("click", async () => {
+  if (!currentResult) {
+    $("status").textContent = "There is no result to copy yet.";
     return;
   }
+  try {
+    await navigator.clipboard.writeText(currentResult);
+    $("status").textContent = "Copied to clipboard!";
+  } catch {
+    $("status").textContent = "Copy is not available in this browser.";
+  }
+});
 
-  if (value) localStorage.setItem(endpointKey(), value);
-  else localStorage.removeItem(endpointKey());
-
-  $("connectionStatus").textContent =
-    value ? "Backend URL saved on this phone." : "Using local demo mode.";
-}
-window.saveEndpoint = saveEndpoint;
-
-function draftsKey() {
-  return currentUser ? "aicreator_drafts_" + currentUser.uid : null;
-}
-function getDrafts() {
-  const key = draftsKey();
-  if (!key) return [];
-  try { return JSON.parse(localStorage.getItem(key) || "[]"); }
-  catch { return []; }
-}
-function saveDraft() {
+$("saveBtn").addEventListener("click", () => {
   if (!currentUser) return;
-
-  const items = getDrafts();
-  items.unshift({
-    title:configs[current][0],
-    text:$("result").value,
-    date:new Date().toLocaleString()
+  if (!currentResult) {
+    $("status").textContent = "Generate something before saving.";
+    return;
+  }
+  const projects = getProjects();
+  projects.unshift({
+    tool: $("tool").value,
+    topic: $("topic").value.trim(),
+    text: currentResult,
+    date: new Date().toLocaleString()
   });
+  localStorage.setItem(projectsKey(), JSON.stringify(projects));
+  loadProjects();
+  $("status").textContent = "Project saved on this phone.";
+});
 
-  localStorage.setItem(draftsKey(), JSON.stringify(items.slice(0,30)));
-  alert("Draft saved for this account on this phone.");
-  showSaved();
+function getProjects() {
+  try {
+    return JSON.parse(localStorage.getItem(projectsKey()) || "[]");
+  } catch {
+    return [];
+  }
 }
-window.saveDraft = saveDraft;
 
-function showSaved() {
-  const list = $("savedList");
-  if (!list) return;
+function loadProjects() {
+  const projects = getProjects();
+  const container = $("savedProjects");
+  container.innerHTML = "";
 
-  const items = getDrafts();
-  list.replaceChildren();
-
-  if (!items.length) {
-    const p = document.createElement("p");
-    p.className = "muted small";
-    p.textContent = "Your saved drafts will appear here.";
-    list.append(p);
+  if (!projects.length) {
+    container.textContent = "No saved projects yet.";
     return;
   }
 
-  items.forEach((draft,index) => {
-    const el = document.createElement("div");
-    el.className = "saved";
+  projects.forEach((project, index) => {
+    const item = document.createElement("div");
+    item.className = "card";
 
-    const title = document.createElement("strong");
-    title.textContent = draft.title;
+    const heading = document.createElement("strong");
+    heading.textContent = project.tool + " — " + project.date;
 
-    const p = document.createElement("p");
-    p.className = "small muted";
-    p.textContent = draft.text.slice(0,110) +
-      (draft.text.length > 110 ? "…" : "");
+    const content = document.createElement("p");
+    content.textContent = project.text;
 
-    const date = document.createElement("p");
-    date.className = "small muted";
-    date.textContent = draft.date || "";
-
-    const button = document.createElement("button");
-    button.className = "danger small";
-    button.textContent = "Delete";
-
-    button.addEventListener("click", () => {
-      const updated = getDrafts();
-      updated.splice(index,1);
-      localStorage.setItem(draftsKey(), JSON.stringify(updated));
-      showSaved();
+    const open = document.createElement("button");
+    open.className = "secondary";
+    open.textContent = "Open";
+    open.addEventListener("click", () => {
+      currentResult = project.text;
+      $("result").textContent = project.text;
+      $("topic").value = project.topic || "";
+      $("tool").value = project.tool;
+      window.scrollTo({top: 0, behavior: "smooth"});
     });
 
-    el.append(title,p,date,button);
-    list.append(el);
+    const remove = document.createElement("button");
+    remove.className = "secondary";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => {
+      const updated = getProjects();
+      updated.splice(index, 1);
+      localStorage.setItem(projectsKey(), JSON.stringify(updated));
+      loadProjects();
+    });
+
+    item.append(heading, content, open, remove);
+    container.appendChild(item);
   });
 }
-
-async function copyResult() {
-  try {
-    await navigator.clipboard.writeText($("result").value);
-    $("workStatus").textContent = "Copied.";
-  } catch {
-    $("result").select();
-    document.execCommand("copy");
-    $("workStatus").textContent = "Copy attempted; select and copy if needed.";
-  }
-}
-window.copyResult = copyResult;
-
-const savedEndpoint = localStorage.getItem(endpointKey());
-
-if (savedEndpoint) {
-  $("endpoint").value = savedEndpoint;
-  $("connectionStatus").textContent = "Backend URL saved.
+</script>
+</body>
+</html>
